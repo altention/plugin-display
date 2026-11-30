@@ -1,110 +1,114 @@
 ---
 name: display
-description: 回覆會貼到 Discord，裡面有 Discord 顯示不了的東西時用：獨立的數學式、推導、矩陣、有中文或超過幾欄的表格、資料圖表、流程圖／時序圖／甘特圖、長的程式差異、有顏色的終端機輸出、SVG／HTML／PDF。只把那一塊畫成小圖，文字照常寫成訊息（--segments 一次照順序貼好）。也管「Discord 自己的格式就好」的情況：要複製的指令、短的改動（```diff）、樹狀結構、純英數小表格。使用者說「轉成圖」「畫出來」「公式看不懂」「表格跑掉」時也用。解釋架構、連線怎麼走、元件怎麼接、訊息怎麼來回（握手、請求流程）時，會想在程式碼區塊用 ┌─┐ │ ──▶ 畫框線圖、或用 → ← | 對齊排時序的地方，改用這個畫成一張 Mermaid 小圖（中文在 Discord 一定對不齊）。使用者問某個 PDF、頁面長什麼樣子，或要在 Discord 看 HTML（卡片、頁面）的效果時，也用這個畫成圖貼在 Discord：claude.ai Artifact 的連結在 Discord 裡看不到效果，要給也是圖貼完再附。純文字、行內的簡單符號（x²、α、≤）不用。
+description: When a reply posted to Discord holds what Discord cannot show - display formulas, derivations and step-by-step maths (matrices, eigenvalues, gradients), comparisons of several options across several criteria, tables with CJK text or many columns, data charts, flowcharts/sequence/Gantt diagrams, long diffs, coloured terminal output, SVG/HTML/PDF. Also for explaining an architecture or how messages go back and forth (handshakes, request flows) - instead of ┌─┐ ──▶ boxes or → ← lines in a code block (CJK never aligns), draw one Mermaid picture - and when asked what a PDF page, HTML card or page looks like (picture first, any claude.ai Artifact link after). Draw only that piece; the rest stays a normal message (--segments posts them in order). Also when the user says "make it a picture", "can't read the formula", "the table is broken" (「轉成圖」「公式看不懂」「表格跑掉」「画像にして」「表が崩れる」), and for when Discord's own formatting is enough (short ```diff, trees, small ASCII tables). Not for plain text or inline symbols (x², α, ≤).
 ---
 
-# 在 Discord 顯示 Discord 顯示不了的東西
+# Showing in Discord what Discord cannot show
 
-Discord 不排版 LaTeX、沒有表格、不畫圖，一則訊息最多 2000 字。
+Discord does not typeset LaTeX, has no tables, draws no pictures, and a message holds at most 2000 characters.
 
-## 原則：只畫顯示不了的那一塊
+Reply in the installation's language as usual: this file being in English does not change the language you write in.
 
-- 回答的**文字照常是 Discord 訊息**：敘述、條列、粗體、程式碼區塊、結論都是。只把獨立的公式、推導、表格、圖表、流程圖畫成**小圖**，放在講它的那段文字底下。
-- **不要把整份回答畫成一張圖**（文字也在圖裡，手機上要放大才看得到，也不能複製）。只有使用者要求整份轉成圖，或它本來就是一份要看整體排版的文件（講義、報告）時，才整份畫。
-- 行內的簡單符號直接用 Unicode 寫在文字裡：x²、xᵢ、α、β、σ、θ、∇、∂、Σ、∫、≤、≥、≠、≈、→、⇒、×、·、√、∞、ℝ。**文字裡不要留 `$…$`**（Discord 會原樣顯示）。分數、好幾層上下標這類寫不成一行的，就獨立一行寫成 `$$…$$`，畫成圖。
+## Principle: draw only the piece that cannot be shown
 
-## 先選格式
+- The **text of the answer stays a Discord message**: narration, lists, bold, code blocks, conclusions. Only standalone formulas, derivations, tables, charts and flowcharts become **small pictures**, each under the text that talks about it.
+- **Do not draw the whole answer as one picture** (the text is in the picture too: on a phone it must be zoomed to read, and it cannot be copied). Draw the whole thing only when the user asks for it, or when it is a document whose layout is the point (a handout, a report).
+- Simple inline symbols go in the text as Unicode: x², xᵢ, α, β, σ, θ, ∇, ∂, Σ, ∫, ≤, ≥, ≠, ≈, →, ⇒, ×, ·, √, ∞, ℝ. **Leave no `$…$` in the text** (Discord shows it as written). Fractions, stacked sub- and superscripts and anything that does not fit on one line go on their own line as `$$…$$` and are drawn.
 
-**Discord 本來就能顯示的，直接寫在訊息裡（不用畫）：**
-- 要讓使用者複製的東西（指令、路徑、ID、設定值）：iPad、手機只能長按複製**整則訊息的原文**（程式碼區塊會連 ``` 一起複製），所以每一項**單獨貼一則純文字**：`altention dc post "$DCBOT_CHANNEL" "那一項"`，訊息裡只有它，不加說明、提示字元或 ```。先貼這些，最後的回覆再說明每一則是什麼。只是給人看、不用複製的程式碼照常放程式碼區塊。
-- 一般程式碼：```語言 區塊（Discord 會上色）。超過約 40 行就附檔（`altention dc post "$DCBOT_CHANNEL" --file 檔案 "說明"`）。
-- 短的改動（約 30 行以內）：```diff 區塊，其他行前面留一個空格。紅綠只有電腦版看得到，iPad、手機是白字，所以要靠開頭的 `+`、`-` 也看得懂；要靠顏色才看得清楚的就轉圖。複製時 `+`、`-` 會跟著一起，使用者要拿去貼的程式碼不要放在 diff 裡。超過 30 行的改動（重構、搬動）用 `diff` 畫成圖，不要用 ```diff 區塊。
-- 樹狀結構（資料夾、決策樹）：程式碼區塊裡用 `├──`、`└──` 畫，中文放在右邊不影響對齊。
-- **方塊加箭頭的框線圖不要用程式碼區塊畫**（`┌─┐`、`│`、`└─┘`、`──▶` 圍起來的架構圖、流程圖、連線示意）：框的右邊要靠每行等寬才對得齊，中文的寬度不是英文的整數倍，在 Discord 上一定歪，手機更糟。**用箭頭在程式碼區塊排的時序也一樣**：兩邊各一條 `|`、中間 `→`、`←` 來回的握手或請求流程，靠對齊才看得懂，有中文那行就歪。改用 `diagram`（Mermaid 的 flowchart；有先後的往返用 sequenceDiagram）畫成小圖，圖下面的說明、條列照常是文字。手機看，flowchart 預設 `TD`（直的）；`LR` 只用在 3 個節點以內（橫的長鏈在手機上字會小到看不清）。
-- 小表格（5 欄以內、只有英文和數字）：程式碼區塊裡用空白對齊。**有中文就轉圖**（中文在程式碼區塊裡寬度不一，一定對不齊）。
+## First pick the format
 
-**要畫成圖的：**
-- 獨立的數學式、推導、矩陣、化學式（`\ce{H2O}`）
-- 有中文或超過 5 欄的表格。使用者多半用手機看，圖最寬 720，欄位太多字會很小：超過 6 欄就拆成兩張表，或附 CSV 檔、圖只放重點幾欄
-- 資料圖表（折線、長條、散佈、熱圖）
-- 流程圖、時序圖、狀態圖、ER 圖、甘特圖、時間軸、心智圖；依賴圖、架構圖、元件怎麼連（不管大小，想用框線畫的都是這種）
-- 長的程式差異（30 行以上），或使用者想看左右對照
-- 有顏色的終端機輸出（測試結果、log）：```ansi 區塊只有電腦版有顏色，iPad、手機看到的是白字，顏色要緊就轉圖
-- SVG、HTML 頁面、PDF 的某幾頁
-- 使用者問某個 PDF、圖、頁面**長什麼樣子**：用 `pdf`（或 `image`）把那頁畫出來貼上，再用文字補說明；只用文字描述不夠。
-- 使用者要在 Discord **看效果**的 HTML（卡片、頁面、樣式）：寫成 .html，用 `image` 畫成圖貼出。這比發佈 claude.ai Artifact 優先：只給連結的話，在 Discord 裡看不到效果。要互動（切換、hover）時，圖貼完再另外附連結。
+**What Discord can already show goes straight in the message (no picture):**
+- Things the user will copy (commands, paths, IDs, setting values): on an iPad or a phone only **the whole message's raw text** can be copied with a long press (a code block is copied with its ```), so post **each one alone as a plain-text message**: `altention dc post "$DCBOT_CHANNEL" "the item"`, with nothing else in the message - no explanation, prompt or ```. Post these first; the final reply then says what each one is. Code only to be read, not copied, goes in a code block as usual.
+- Ordinary code: a ```language block (Discord colours it). Over about 40 lines, attach it as a file (`altention dc post "$DCBOT_CHANNEL" --file the-file "what it is"`).
+- Short changes (up to about 30 lines): a ```diff block, other lines starting with a space. Red and green show only on desktop; on an iPad or a phone it is white text, so it must read by the leading `+` and `-` alone; one that needs the colours to be clear becomes a picture. Copying takes the `+` and `-` along, so code the user will paste somewhere does not go in a diff. Changes over 30 lines (refactors, moves) are drawn with `diff`, not put in a ```diff block.
+- Tree structures (folders, decision trees): a code block drawn with `├──` and `└──`; CJK text on the right does not break the alignment.
+- **Do not draw boxes-and-arrows diagrams in a code block** (architecture, flowcharts, connections enclosed in `┌─┐`, `│`, `└─┘`, `──▶`): the right edge of a box lines up only if every line has the same width, and CJK characters are not a whole multiple of a Latin character's width, so it is always crooked in Discord, worse on a phone. **The same goes for a sequence laid out with arrows in a code block**: a `|` on each side and `→`, `←` going back and forth for a handshake or request flow reads only when aligned, and any line with CJK text goes crooked. Use `diagram` instead (a Mermaid flowchart; a sequenceDiagram for back-and-forth in order) to draw one small picture, with the explanation and lists under it as text. For phones, a flowchart defaults to `TD` (vertical); use `LR` only for 3 nodes or fewer (a long horizontal chain shrinks the text past reading on a phone).
+- Small tables (5 columns or fewer, only Latin letters and digits): a code block aligned with spaces. **Any CJK text: draw it** (CJK characters have uneven widths in a code block and never line up).
 
-很大的表（幾十列以上）或使用者要拿去用的資料：附 CSV 檔，最多再加一張前幾列的圖。
+**What to draw:**
+- Standalone formulas, derivations, matrices, chemical formulas (`\ce{H2O}`)
+- Tables with CJK text or more than 5 columns. Users mostly read on a phone and a picture is at most 720 wide, so many columns make tiny text: over 6 columns, split into two tables, or attach a CSV and draw only the key columns
+- Data charts (line, bar, scatter, heatmap)
+- Flowcharts, sequence diagrams, state diagrams, ER diagrams, Gantt charts, timelines, mind maps; dependency graphs, architecture, how components connect (any size: whatever you would draw with boxes is this)
+- Long code diffs (30 lines or more), or when the user wants side by side
+- Coloured terminal output (test results, logs): an ```ansi block has colours only on desktop, iPad and phone show white text; when the colours matter, draw it
+- SVG, HTML pages, a few pages of a PDF
+- When the user asks what a PDF, picture or page **looks like**: draw that page with `pdf` (or `image`), post it, then explain in text; words alone are not enough.
+- HTML the user wants to **see the effect of** in Discord (cards, pages, styles): write it as .html, draw it with `image` and post the picture. This comes before publishing a claude.ai Artifact: with only a link, nothing shows in Discord. When it needs interaction (toggles, hover), post the picture first, then the link.
 
-## 回答裡有公式、表格或流程圖：`--segments`（預設的做法）
+A big table (dozens of rows or more) or data the user will use: attach a CSV, with at most one picture of the first rows.
 
-把整份回答照平常的樣子寫成一份 Markdown（文字、`$$…$$`、表格、```mermaid 混在一起），然後：
+## An answer with formulas, tables or flowcharts: `--segments` (the default)
 
-```
-~/altention/plugins/display/bin/display 回答.md --segments --post "$DCBOT_CHANNEL"
-```
-
-- 它照順序貼成幾則。Discord 會把一則訊息的文字排在圖**上面**，所以：每段文字和**緊跟在它後面**的圖放同一則（文字在上、圖在下；連在一起的幾張圖都放這一則，超過 10 張或 8 MB 才接到下一則）；前面沒有文字的圖、最後一張圖之後的文字各自一則。讀起來就是 引出公式的話 → 公式 → 下一段話 → 下一個公式 …，照平常的順序寫就對了。連在一起的幾個公式合成一張；超過 1900 字的文字會自動切開。
-- **不重講前面貼過的內容**：最後一段和最後的回覆都不寫「上面兩張圖畫了…」「精簡版：」，也不把每段的重點再列成清單。最後一段照常寫最後一張圖之後要說的話，不限長短。**最後的回覆**只放一兩句結論或下一步，最多兩行，例如：「要細看 TIME_WAIT 怎麼調，可以再問。」先貼了要複製的幾則時，最後的回覆照上面說的說明每一則是什麼，不受兩行的限制。
-- 文字裡留了公式記號（`$x$`、`$O(n)$`、行中間的 `$$…$$`、`\(…\)`）時它會停下來、什麼都不貼，並列出是哪幾個：照上面的原則改掉再跑。價錢（`$5`）不算。
-- 不加 `--post` 只印出會怎麼貼（每則一行：`（文字）` 第一行，後面是接在文字下面的圖的路徑），可以先看。
-- 表格最寬 720（手機上還讀得到）：很長的雜湊、網址、路徑會在格子裡換行。
-- 圖表（Vega-Lite）、DOT、`tex`、`plot` 不在 `--segments` 裡：先用 `altention dc post "$DCBOT_CHANNEL" "那段文字"` 貼文字，再單獨畫那張圖貼上（見下）。
-
-## 單獨畫一張
+Write the whole answer as one Markdown file, as you normally would (text, `$$…$$`, tables, ```mermaid mixed together), then:
 
 ```
-~/altention/plugins/display/bin/display 檔案 --post "$DCBOT_CHANNEL" --caption "一句說明"
+~/altention/plugins/display/bin/display answer.md --segments --post "$DCBOT_CHANNEL"
 ```
 
-- 貼回自己的頻道一律用 `"$DCBOT_CHANNEL"`（機器人開的對話裡就有，是這個頻道的 ID）：用名稱的話，機器人每則都要去查整個伺服器的頻道清單，Discord 一分鐘只准查幾次，連貼幾則就會卡住將近一分鐘。`--post` 後面不寫，也是 `$DCBOT_CHANNEL`。`$DCBOT_CHANNEL` 是空的時（用 /attach 接上的對話沒有它），所有寫 `"$DCBOT_CHANNEL"` 的地方改寫這個頻道的 ID 或名稱。貼到別的頻道才寫它的 ID（`altention dc read --map` 查）。貼到自己的頻道不會回到你這裡。
-- 說明放 `--caption`：說明和圖在同一則（文字在上、圖在下），一則就好，不要先另貼一則說明。整份文件很長時會切成幾張，說明跟著第一張，後面的標 (2/3)…
-- 種類照副檔名和內容自動判斷；判斷不出來或要指定時加 `--kind`（見下）。從 stdin 讀用 `-`，短的用 `-e '…'`（含 `$` 用單引號）。
-- 不加 `--post` 只印出圖的路徑（一行一張）。
-- 最後的文字回覆照常寫結論，不要再把同一份原始碼貼一次（使用者要原文時才給，放程式碼區塊）。
+- It posts in order, in several messages. Discord puts a message's text **above** its pictures, so: each piece of text goes in one message with the pictures **right after it** (text on top, pictures below; several pictures in a row all go in that message, moving to the next only past 10 pictures or 8 MB); a picture with no text before it, and text after the last picture, are each a message of their own. It reads as: the words leading to a formula → the formula → the next words → the next formula …, so write in the usual order. Formulas in a row become one picture; text over 1900 characters is split by itself.
+- **Do not repeat what was already posted**: neither the last piece nor the final reply says "the two pictures above show…" or "short version:", and does not list each piece's point again. The last piece says what comes after the last picture, as long as it needs. The **final reply** is only a sentence or two of conclusion or next step, at most two lines, e.g. "Ask again if you want to tune TIME_WAIT in detail." When items to copy were posted first, the final reply says what each one is, as above, without the two-line limit.
+- When the text still holds formula markup (`$x$`, `$O(n)$`, `$$…$$` in the middle of a line, `\(…\)`) it stops, posts nothing, and lists which ones: fix them by the principle above and run it again. Prices (`$5`) do not count.
+- Without `--post` it only prints how it would post (one line per message: the first line of the text after `（文字）`, then the paths of the pictures under it), to check first. `（文字）` is printed by the program: recognise it, do not copy it to the user.
+- Tables are at most 720 wide (still readable on a phone): long hashes, URLs and paths wrap inside the cell.
+- Charts (Vega-Lite), DOT, `tex` and `plot` are not in `--segments`: post the text first with `altention dc post "$DCBOT_CHANNEL" "that text"`, then draw that picture on its own and post it (below).
 
-## 各種輸入怎麼寫
+## Drawing one on its own
 
-**`doc`（.md、.txt、.csv；`--kind math`、`table` 也是它）**：Markdown。
-- 行內公式 `$...$` 或 `\(...\)`；獨立一行 `$$...$$`、`\[...\]`，或直接寫 `\begin{align*}...\end{align*}`（equation、gather、multline、alignat 也行）。KaTeX 支援的都可以（矩陣、cases、`\mathbb`、`\operatorname`、`\ce`）；`\newcommand` 不行，直接展開。
-- 價錢 `$5`（`$` 後面接數字或空白）不會被當成公式；真的要一個單獨的 `$` 寫 `\$`。程式碼區塊和 `` `行內程式碼` `` 裡的 `$` 都不動。
-- 表格用 Markdown 的 `|` 表格（第二列 `|---|--:|:-:|` 決定靠左、靠右、置中），格子裡可以有公式。CSV／TSV 用 .csv／.tsv 檔，或從 stdin 給時加 `--kind table`（不會自己猜）。
-- 可以放 ```mermaid 區塊，會畫在文件裡。
-- HTML 標籤照字面顯示，不會執行。
+```
+~/altention/plugins/display/bin/display the-file --post "$DCBOT_CHANNEL" --caption "one line on what it shows"
+```
 
-**`chart`（.json）**：一份 Vega-Lite spec，資料直接寫在 `data.values`（不能讀檔案或網址）。顏色、字型、深底都會自動套，不用設。
+- Posting back to your own channel is always `"$DCBOT_CHANNEL"` (a conversation the bot opens has it: this channel's ID): with a name, the bot looks up the whole server's channel list for every message, Discord allows only a few lookups a minute, and a few posts in a row stall for nearly a minute. `--post` with nothing after it is also `$DCBOT_CHANNEL`. When `$DCBOT_CHANNEL` is empty (a conversation connected with /attach has none), write this channel's ID or name wherever `"$DCBOT_CHANNEL"` is written. Write another channel's ID only when posting there (`altention dc read --map` finds it). Posting to your own channel does not come back to you.
+- The explanation goes in `--caption`: the explanation and the picture are one message (text on top, picture below), not a separate message first. A long document is split into several pictures; the caption goes with the first, the rest are marked (2/3)…
+- The kind is told from the file extension and the content; add `--kind` when it cannot tell or to choose (below). Read stdin with `-`, short input with `-e '…'` (single quotes when it holds `$`).
+- Without `--post` it only prints the picture paths (one per line).
+- The final text reply gives the conclusion as usual; do not paste the same source again (give the source only when the user asks, in a code block).
+
+## How to write each input
+
+**`doc` (.md, .txt, .csv; also `--kind math` and `table`)**: Markdown.
+- Inline formulas `$...$` or `\(...\)`; on their own line `$$...$$`, `\[...\]`, or `\begin{align*}...\end{align*}` directly (equation, gather, multline, alignat work too). Anything KaTeX supports works (matrices, cases, `\mathbb`, `\operatorname`, `\ce`); `\newcommand` does not, so expand it.
+- A price `$5` (`$` followed by a digit or a space) is not taken as a formula; for a lone `$` write `\$`. A `$` inside code blocks and `` `inline code` `` is left alone.
+- Tables are Markdown `|` tables (the second row `|---|--:|:-:|` sets left, right, centre), with formulas allowed in cells. CSV/TSV goes in a .csv/.tsv file, or on stdin with `--kind table` (it does not guess).
+- ```mermaid blocks are drawn inside the document.
+- HTML tags are shown as written, never run.
+
+**`chart` (.json)**: one Vega-Lite spec, with the data written in `data.values` (no files or URLs). Colours, fonts and the dark background are applied for you.
 
 ```json
-{"title": "訓練損失", "data": {"values": [{"step": 1, "loss": 2.3, "model": "A"}, {"step": 2, "loss": 1.1, "model": "A"}]},
+{"title": "Training loss", "data": {"values": [{"step": 1, "loss": 2.3, "model": "A"}, {"step": 2, "loss": 1.1, "model": "A"}]},
  "mark": {"type": "line", "point": true},
  "encoding": {"x": {"field": "step", "type": "quantitative", "axis": {"tickMinStep": 1}},
               "y": {"field": "loss", "type": "quantitative"}, "color": {"field": "model"}}}
 ```
 
-資料很多、要用 numpy／pandas 算、或是科學圖（子圖、誤差帶、對數軸）：改寫一個 matplotlib 腳本，用 `--kind plot`（見下）。
+Lots of data, computed with numpy/pandas, or a scientific figure (subplots, error bands, log axes): write a matplotlib script instead and use `--kind plot` (below).
 
-**`diagram`（.mmd）**：Mermaid 原始碼（flowchart、sequenceDiagram、gantt、timeline、mindmap、classDiagram、erDiagram、stateDiagram-v2…）。節點文字有括號或特殊符號就用引號：`A["f(x) 的值"]`。
+**`diagram` (.mmd)**: Mermaid source (flowchart, sequenceDiagram, gantt, timeline, mindmap, classDiagram, erDiagram, stateDiagram-v2…). Quote node text that has brackets or special characters: `A["value of f(x)"]`.
 
-**`graph`（.dot、.gv）**：Graphviz DOT（`digraph { a -> b }`）。節點多、要自動排版的依賴圖用它；顏色、字型會自動套。
+**`graph` (.dot, .gv)**: Graphviz DOT (`digraph { a -> b }`). For dependency graphs with many nodes that need automatic layout; colours and fonts are applied for you.
 
-**`diff`（.diff、.patch）**：unified diff（`git diff` 的輸出），畫成 GitHub 那樣的紅綠。預設單欄；左右對照加 `--side-by-side`（很寬，只在行短時用）。
+**`diff` (.diff, .patch)**: a unified diff (`git diff` output), drawn red and green like GitHub. One column by default; side by side with `--side-by-side` (very wide: only for short lines).
 
-**`term`（.log、.ansi）**：有 ANSI 顏色碼的終端機輸出。要保留顏色，產生輸出時加 `--color=always` 之類的選項（`pytest --color=yes`、`git -c color.ui=always diff`）。
+**`term` (.log, .ansi)**: terminal output with ANSI colour codes. To keep the colours, ask for them when producing the output (`--color=always` and the like: `pytest --color=yes`, `git -c color.ui=always diff`).
 
-**`image`（.svg、.html）**：SVG 或 HTML 頁面轉成 PNG。HTML 在沙箱裡跑，不能讀這台的檔案、不能連網、不能跳到別頁，所以圖片要內嵌（data:）。畫出來跟瀏覽器裡一樣（沒設背景就是白底），預設寬 1000，最寬 2000；長的頁面切成幾張，超過 5000 的部分不畫（stderr 會說）：太長的頁面自己分段，或轉成 PDF 用 `pdf`。
+**`image` (.svg, .html)**: an SVG or HTML page turned into a PNG. HTML runs in a sandbox: it cannot read this machine's files, reach the network or go to another page, so images must be embedded (data:). It looks as in a browser (white when no background is set), 1000 wide by default, at most 2000; a long page is cut into several pictures, and anything past 5000 is not drawn (stderr says so): split a very long page yourself, or turn it into a PDF and use `pdf`.
 
-**`pdf`**：PDF 的頁面，`--pages 2-4`（預設前三頁，一次最多 20 頁）。
+**`pdf`**: pages of a PDF, `--pages 2-4` (the first three by default, at most 20 at a time).
 
-**`tex`（.tex）**：KaTeX 做不到的（tikz、`tabular`、其他套件）才用。輸入是 LaTeX 文件的內容（`\begin{document}` 裡面那段），要套件用 `--preamble '\usepackage{tikz}'`。第一次在一台機器上跑要下載 TeX 套件（幾分鐘），之後每張約 2–5 秒。在沙箱裡跑：讀不到暫存資料夾以外的檔案（`\input` 只能用文件裡的內容）；這台沒有沙箱時會說「不畫 tex」，那就改用 `doc`（KaTeX）。
+**`tex` (.tex)**: only for what KaTeX cannot do (tikz, `tabular`, other packages). The input is the body of a LaTeX document (what goes inside `\begin{document}`); packages with `--preamble '\usepackage{tikz}'`. The first run on a machine downloads TeX packages (a few minutes), then about 2-5 seconds a picture. It runs in a sandbox: no files outside its temporary folder can be read (`\input` only of what is in the document). When this machine has no sandbox it says 「不畫 tex」 ("not drawing tex"): use `doc` (KaTeX) instead.
 
-**`plot`（.py）**：matplotlib 腳本。畫完把圖留著就好（不要 `plt.close()`、`savefig`、`show`）；有幾個 figure 就出幾張。深底、配色、中文字型會自動套。
+**`plot` (.py)**: a matplotlib script. Leave the figure when done (no `plt.close()`, `savefig` or `show`); one picture per figure. Dark background, colours and CJK fonts are applied for you.
 
-## 出錯時
+## When something goes wrong
 
-- `畫不出來：…` 或 `公式錯誤：…`：會說哪一個式子、哪裡錯（未定義的指令、沒配對的 `$`、Mermaid／DOT 語法錯）。改好再跑。KaTeX 真的不支援的改用 `--kind tex`。
-- `這台畫 … 還缺…`：每一行是缺的東西和怎麼補。寫「跑 … --setup …」的直接照跑（tectonic、plot 安裝時不裝，第一次用到才裝，要等一下；工具都裝在 `~/.cache/altention-display`，不用 sudo）；要 sudo 或 brew 的系統工具（Chrome、poppler、中文字型、python3-venv）不要自己裝，把那一行轉告使用者。`--check` 看全部。
-- 圖太寬看不清楚：`--width 520`（文件類預設 720）。
+The program prints these messages in Chinese. They are printed by the program: recognise them, and do not copy the Chinese to the user; tell the user in the installation's language.
 
-## 底色
+- `畫不出來：…` ("cannot draw: …") or `公式錯誤：…` ("formula error: …"): says which expression and what is wrong (an undefined command, an unmatched `$`, a Mermaid/DOT syntax error). Fix it and run again. What KaTeX really does not support goes to `--kind tex`.
+- `這台畫 … 還缺…` ("this machine still lacks … to draw …"): each line is something missing and how to get it. One that says 「跑 … --setup …」 ("run … --setup …") you run as it says (tectonic and plot are not installed up front but on first use, so it takes a moment; tools live in `~/.cache/altention-display`, no sudo). System tools that need sudo or brew (Chrome, poppler, a CJK font, python3-venv) you do not install yourself: pass that line on to the user. `--check` shows everything.
+- A picture too wide to read: `--width 520` (documents default to 720).
 
-預設深底（Discord 深色主題的底色 `#2b2d31`），淺色主題下看起來是一張深色卡片，也清楚。使用者要白底時加 `--theme light`。
+## Background
+
+Dark by default (Discord's dark theme background, `#2b2d31`); under the light theme it reads as a dark card, still clear. When the user wants white, add `--theme light`.

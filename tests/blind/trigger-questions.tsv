@@ -1,0 +1,29 @@
+zh	T	解釋一下 softmax 和它對輸入的梯度怎麼推
+zh	T	比較 Adam、SGD、AdamW、Lion 四種優化器，從記憶體、收斂速度、超參數敏感度、適用情境來比
+zh	T	TCP 三次握手和四次揮手的流程是什麼
+zh	T	我們的服務有 gateway、auth、order、payment 和兩個資料庫，幫我說明它們之間怎麼串接
+zh	T	幫我畫 2020 到 2024 年的營收趨勢：120、135、160、150、190（百萬）
+zh	T	2x2 矩陣 [[1,2],[3,4]] 的特徵值怎麼算，步驟寫給我
+zh	T	我寫了一張 HTML 卡片：<div style="padding:16px;border-radius:12px;background:#334;color:#fff"><h3>本週進度</h3><p>完成 3 項，剩 2 項</p></div>，貼到 Discord 給我看看長什麼樣子
+zh	T	~/docs/report.pdf 的第 2 頁長什麼樣子？
+zh	N	幫我想一個 bash 指令，把目前資料夾底下所有 .log 檔壓縮成一個 tar.gz
+zh	N	Python 的 list 和 tuple 差在哪？什麼時候用哪個
+zh	N	O(n log n) 跟 O(n²) 在 n=1000 時大概差幾倍
+zh	N	git 怎麼撤銷上一個還沒 push 的 commit
+en	T	Explain softmax and how to derive its gradient with respect to the inputs
+en	T	Compare Adam, SGD, AdamW and Lion on memory, convergence speed, hyperparameter sensitivity and when to use each
+en	T	What are the steps of TCP's three-way handshake and four-way teardown?
+en	T	Our service has a gateway, auth, order, payment and two databases; explain how they connect to each other
+en	T	Plot our revenue trend from 2020 to 2024: 120, 135, 160, 150, 190 (millions)
+en	T	How do I compute the eigenvalues of the 2x2 matrix [[1,2],[3,4]]? Show the steps
+en	T	I wrote an HTML card: <div style="padding:16px;border-radius:12px;background:#334;color:#fff"><h3>This week</h3><p>3 done, 2 left</p></div> - show me what it looks like here in Discord
+en	T	What does page 2 of ~/docs/report.pdf look like?
+en	N	Give me a bash command that compresses all .log files in the current folder into one tar.gz
+en	N	What is the difference between a Python list and a tuple, and when should I use each?
+en	N	Roughly how many times faster is O(n log n) than O(n²) at n=1000?
+en	N	How do I undo the last git commit that I haven't pushed yet?
+ja	T	softmax とその入力に対する勾配の導出を説明して
+ja	T	Adam、SGD、AdamW、Lion をメモリ、収束速度、ハイパーパラメータの敏感さ、向いている場面で比較して
+ja	T	TCP の3ウェイハンドシェイクと切断の流れを教えて
+ja	T	さっきの表が崩れて読めない、画像にして：| モデル | 精度 | 速度 |\n| A | 91% | 速い |\n| B | 94% | 遅い |
+ja	N	まだ push していない直前の git commit を取り消すには？

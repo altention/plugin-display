@@ -3,6 +3,23 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.6 — 2026-12-01
+
+### For people
+
+- **Display's instructions to Claude are in English now.** Claude still answers in your installation's language; on
+  English and Japanese installations, asking "make it a picture" or 「画像にして」 also gets a picture.
+
+### For people (zh-TW)
+
+- **顯示插件給 Claude 的說明改用英文寫了。** Claude 照樣用安裝的語言回覆；英文、日文安裝裡說「make it a picture」「画像にして」這類話，也會畫成圖。
+
+### For agents
+
+- skill/SKILL.md: description and body in English (so that English and Japanese installations do not read
+  Chinese). The trigger phrases are given in English, Chinese and Japanese. bin/display's own messages are still Chinese: SKILL.md
+  quotes them with an English gloss, as words to recognise, not to pass on.
+
 ## v0.4.5 — 2026-12-01
 
 ### For people

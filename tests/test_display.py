@@ -1032,6 +1032,14 @@ class PostInOrder(unittest.TestCase):
         self.assertIn("DCBOT_CHANNEL", r.stderr.decode())
         self.assertEqual(r.stdout, b"")
 
+    def test_skill_description_fits(self):
+        # the Agent Skills limit is 1024 characters; past it a client may cut or refuse the description, and the
+        # trigger phrases sit near its end
+        with open(os.path.join(HERE, "skill", "SKILL.md"), encoding="utf-8") as f:
+            front = f.read().split("---\n")[1]
+        line = next(l for l in front.splitlines() if l.startswith("description:"))
+        self.assertLessEqual(len(line[len("description:"):].strip()), 1024)
+
     def test_skill_posts_back_by_id(self):
         with open(os.path.join(HERE, "skill", "SKILL.md"), encoding="utf-8") as f:
             skill = f.read()
