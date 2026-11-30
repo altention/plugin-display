@@ -98,7 +98,7 @@
     }
   ],
   "offer": {
-    "cost": "Chrome（約 300 MB）和中文字型（約 90 MB），已經有的不用再裝；選用：poppler（PDF、LaTeX，約 5 MB）、python3-venv（matplotlib 的圖）；畫圖的函式庫插件自己下載，約 9 MB",
+    "cost": "Chrome（約 300 MB）和中文字型（約 90 MB），已經有的不用再裝；選用：poppler（PDF、LaTeX，約 5 MB）、python3-venv（matplotlib 的圖）；畫圖用的 JavaScript 函式庫（Mermaid、KaTeX 等，約 9 MB）安裝時下載；matplotlib（約 180 MB）和 Tectonic（LaTeX 文件用，連同 TeX 套件約 70 MB 起）第一次用到時才下載",
     "when": "install"
   },
   "rewrite": {
@@ -128,10 +128,10 @@
       "needs.venv.why": "For charts drawn with matplotlib, the plugin makes its own Python environment to install matplotlib in",
       "needs.venv.size": "about 5 MB; matplotlib, about 180 MB more, is downloaded the first time a chart is drawn",
       "needs.venv.for": ["charts drawn with matplotlib"],
-      "offer.cost": "Chrome (about 300 MB) and a CJK font (about 90 MB), unless already there; optional: poppler (PDF, LaTeX, about 5 MB), python3-venv (matplotlib charts); the plugin downloads the charting libraries itself, about 9 MB"
+      "offer.cost": "Chrome (about 300 MB) and a CJK font (about 90 MB), unless already there; optional: poppler (PDF, LaTeX, about 5 MB), python3-venv (matplotlib charts); the JavaScript drawing libraries (Mermaid, KaTeX and others, about 9 MB) are downloaded at install; matplotlib (about 180 MB) and Tectonic (for LaTeX documents, about 70 MB or more with its TeX packages) only the first time they are used"
     },
     "ja": {
-      "title": "表示",
+      "title": "Display",
       "description": "skillとコマンド（bin/display）のセット：Discordで表示できないもの（数式、表、グラフ、フローチャート、コードの差分、長い文書、ターミナルの色、SVG／HTML／PDF）をまず暗い背景のPNGに変換し、altention dc post --fileで投稿します。Discordがそのまま扱える形式（```diff、コードブロック）をいつ使うかもClaudeに教えます。",
       "pitch": "Discordは数式を組版できず、表もグラフも描けません。オンにすると、どのチャンネルのClaudeも数式、表、グラフ、フローチャート、コードの差分を見せるときに、まず画像にしてから投稿します。表示するときだけこのマシンで動き（headless Chrome）、ツールは~/.cache/altention-displayに置かれます。",
       "keep": "ClaudeがDiscordで数式、表、グラフ、フローチャート、差分を画像で表示する",
@@ -151,7 +151,7 @@
       "needs.venv.why": "matplotlibで描くグラフのために、プラグインが自分のPython環境を作ってmatplotlibを入れます",
       "needs.venv.size": "約5MB。初めてグラフを描くときにmatplotlib（約180MB）を別にダウンロードします",
       "needs.venv.for": ["matplotlibで描くグラフ"],
-      "offer.cost": "Chrome（約300MB）とCJKフォント（約90MB）、すでにあるものは入れ直しません。任意：poppler（PDF、LaTeX、約5MB）、python3-venv（matplotlibのグラフ）。グラフ用のライブラリはプラグインが自分でダウンロードします（約9MB）"
+      "offer.cost": "Chrome（約300MB）とCJKフォント（約90MB）、すでにあるものは入れ直しません。任意：poppler（PDF、LaTeX、約5MB）、python3-venv（matplotlibのグラフ）。描画用のJavaScriptライブラリ（Mermaid、KaTeXなど、約9MB）はインストール時に、matplotlib（約180MB）とTectonic（LaTeX文書用、TeXパッケージを含めて約70MBから）は初めて使うときにダウンロードします"
     }
   }
 }

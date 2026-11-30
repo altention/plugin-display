@@ -14,7 +14,7 @@
 - 2026-11-03，做不用 sudo 的 Chrome 安裝（`display --install chrome`）時（記下不修）：Arch 沒有在 docker 實測，官方 archlinux 映像沒有 arm64，開發機是 aarch64。照理在 Arch 也一樣（函式庫齊就不用 sudo，缺的時候給 pacman 那行），但沒測過，所以 plugin.json 的 Arch 裝法維持 `sudo pacman -S --needed --noconfirm chromium`。Ubuntu 24.04、Fedora 映像實測過；Fedora 映像裡用 `--install chrome` 裝的 headless shell 畫得出圖（上一項卡住的是 dnf 裝的 Chromium）。
 - 2026-11-12，manager 整理的舊項（記下不修）：
   - 路徑寫死 `~/altention`：skill/SKILL.md 的指令範例寫 `~/altention/plugins/display/bin/display`，`cli.py` 找不到 `altention` 指令時退回 `~/altention/engine/bin/altention`。Altention 裝在別的資料夾時，這兩處都對不上。
-  - 停用插件時，`~/.cache/altention-display`（瀏覽器函式庫、Tectonic、matplotlib 的 venv、畫好的圖）不會清掉。
+  - 停用插件時，`~/.cache/altention-display`（瀏覽器函式庫、Tectonic、matplotlib 的 venv、畫好的圖）不會清掉。Tectonic 下載的 TeX 套件在 `~/.cache/tectonic`（macOS：`~/Library/Caches/Tectonic`），也不會清。
   - skill 的低項：
     - 貼之前沒有要 Claude 先看一眼畫出來的圖。
     - 「會以原始文字顯示」這種說法跟實際的行為不符。

@@ -3,6 +3,23 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.8 — 2026-12-01
+
+### For people
+
+- **Clearer download sizes, and the Japanese name.** The setup question now says what Display downloads and when:
+  the drawing libraries (about 9 MB) at install, matplotlib (about 180 MB) and Tectonic (about 70 MB or more) only
+  when first needed. On Japanese installations the plugin is called Display, so it no longer reads as a verb.
+
+### For people (zh-TW)
+
+- **下載大小寫清楚了，日文名稱也改了。** 設定時的問題會說清楚顯示插件下載什麼、什麼時候下載：畫圖的函式庫（約 9 MB）安裝時下載，matplotlib（約 180 MB）和 Tectonic（約 70 MB 起）第一次用到才下載。日文安裝裡插件改叫 Display，不會再被讀成動詞。
+
+### For agents
+
+- plugin.json offer.cost (zh, en, ja) lists the npm libraries, matplotlib and Tectonic separately, with sizes
+  matching needs.venv.size; i18n.ja.title is "Display".
+
 ## v0.4.7 — 2026-12-01
 
 The English and Japanese sizes and "without it" lists need Altention 0.8.0 or later; earlier releases still work,
