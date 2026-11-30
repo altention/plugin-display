@@ -3,6 +3,24 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.5 — 2026-12-01
+
+### For people
+
+- **Display speaks English and Japanese in setup.** With engine v0.8.0 or later, on an installation set to English
+  or Japanese, what #setup, doctor and the plugin list say about Display (what it does, what turning it off loses,
+  why each tool is needed and how to get it) is in that language.
+
+### For people (zh-TW)
+
+- **顯示插件在設定時會說英文和日文了。** 引擎 v0.8.0 起，安裝的語言設成英文或日文時，#setup、doctor 和插件清單裡講到顯示插件的地方（它做什麼、關掉會少什麼、每個工具為什麼要裝、怎麼裝）會用那個語言。
+
+### For agents
+
+- plugin.json: `"language": "zh-TW"` and `i18n.en`/`i18n.ja` for title, description, pitch, keep, lose,
+  needs.<name>.hint/why/ask and offer.cost (read by engines with text v1; older ones ignore both, no format bump).
+  `needs[].size` and `for` are not translatable by the engine yet and stay in Chinese.
+
 ## v0.4.4 — 2026-11-20
 
 ### For people

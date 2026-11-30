@@ -2,6 +2,7 @@
   "format": 1,
   "name": "display",
   "title": "顯示",
+  "language": "zh-TW",
   "description": "一個 skill 加一支指令（bin/display）：Discord 顯示不了的東西（數學式、表格、圖表、流程圖、程式差異、長文件、終端機顏色、SVG／HTML／PDF）先轉成深底的 PNG，再用 altention dc post --file 貼上；也教 Claude 什麼時候直接用 Discord 吃得下的格式（```diff、程式碼區塊）。",
   "pitch": "Discord 不會排版公式、沒有表格、不會畫圖。開著的話，任何頻道的 Claude 要給你看公式、表格、圖表、流程圖或程式差異時，會先轉成圖片再貼。只在要顯示時才在這台跑（headless Chrome），工具裝在 ~/.cache/altention-display。",
   "keep": "Claude 在 Discord 用圖片顯示公式、表格、圖表、流程圖和差異",
@@ -104,5 +105,41 @@
     "command": "{python} \"{plugin}/bin/display\" - --for-bot -o \"{out}\"",
     "timeout": 30,
     "when": "^\\s*(\\$\\$|\\\\\\[|\\\\begin\\{|\\|.*\\|\\s*$|```mermaid)"
+  },
+  "i18n": {
+    "en": {
+      "title": "Display",
+      "description": "A skill plus a command (bin/display): what Discord cannot show (formulas, tables, charts, flowcharts, code diffs, long documents, terminal colours, SVG/HTML/PDF) is first turned into a dark-background PNG, then posted with altention dc post --file; it also teaches Claude when to use the formats Discord does take (```diff, code blocks).",
+      "pitch": "Discord does not typeset formulas, has no tables and draws no charts. With this on, when Claude in any channel wants to show you a formula, table, chart, flowchart or code diff, it turns it into a picture first, then posts it. It runs on this machine only when something is shown (headless Chrome); its tools are kept in ~/.cache/altention-display.",
+      "keep": "Claude shows formulas, tables, charts, flowcharts and diffs in Discord as pictures",
+      "lose": "Formulas only as raw LaTeX text, tables only as lists, charts and flowcharts only described in words",
+      "needs.chrome.hint": "Install Chrome or Chromium on the PATH, or set DISPLAY_CHROME to its path (somewhere a non-interactive shell also reads, such as ~/.zshenv); how to install it on each system is in the README's \"Requirements\". Ubuntu's apt chromium is a snap and does not work",
+      "needs.chrome.why": "Formulas, tables, charts, flowcharts, code diffs, terminal output and SVG/HTML are all laid out in a windowless Chrome, then captured as a picture",
+      "needs.poppler.hint": "Install poppler (it has the pdftoppm and pdfinfo commands). Debian/Ubuntu: sudo apt install poppler-utils; Mac: brew install poppler",
+      "needs.poppler.why": "Turns PDF pages and documents typeset with LaTeX into pictures",
+      "needs.cjk-font.hint": "Install a CJK font. Debian/Ubuntu: sudo apt install fonts-noto-cjk; a Mac already has one",
+      "needs.cjk-font.why": "Chinese and Japanese in the pictures need a CJK font, or they show as boxes",
+      "needs.cjk-font.ask": "This machine cannot list its fonts (no fc-list). Does it have a CJK font installed (such as Noto Sans CJK or WenQuanYi)?",
+      "needs.venv.hint": "Python must be able to make a venv. Debian/Ubuntu: sudo apt install python3-venv; a Mac already can",
+      "needs.venv.why": "For charts drawn with matplotlib, the plugin makes its own Python environment to install matplotlib in",
+      "offer.cost": "Chrome (about 300 MB) and a CJK font (about 90 MB), unless already there; optional: poppler (PDF, LaTeX, about 5 MB), python3-venv (matplotlib charts); the plugin downloads the charting libraries itself, about 9 MB"
+    },
+    "ja": {
+      "title": "表示",
+      "description": "skillとコマンド（bin/display）のセット：Discordで表示できないもの（数式、表、グラフ、フローチャート、コードの差分、長い文書、ターミナルの色、SVG／HTML／PDF）をまず暗い背景のPNGに変換し、altention dc post --fileで投稿します。Discordがそのまま扱える形式（```diff、コードブロック）をいつ使うかもClaudeに教えます。",
+      "pitch": "Discordは数式を組版できず、表もグラフも描けません。オンにすると、どのチャンネルのClaudeも数式、表、グラフ、フローチャート、コードの差分を見せるときに、まず画像にしてから投稿します。表示するときだけこのマシンで動き（headless Chrome）、ツールは~/.cache/altention-displayに置かれます。",
+      "keep": "ClaudeがDiscordで数式、表、グラフ、フローチャート、差分を画像で表示する",
+      "lose": "数式はLaTeXの生テキストのまま、表はリストだけ、グラフとフローチャートは文章で説明するだけになる",
+      "needs.chrome.hint": "ChromeかChromiumをPATHの通った場所に入れるか、DISPLAY_CHROMEにそのパスを設定してください（~/.zshenvのような、非対話シェルも読む場所に書く）。各システムでの入れ方はREADME（英語）の「Requirements」にあります。Ubuntuのaptで入るchromiumはsnapなので使えません",
+      "needs.chrome.why": "数式、表、グラフ、フローチャート、コードの差分、ターミナルの出力、SVG／HTMLは、どれもウィンドウのないChromeでレイアウトしてから画像にします",
+      "needs.poppler.hint": "popplerを入れてください（pdftoppmとpdfinfoのコマンドがあるもの）。Debian／Ubuntu：sudo apt install poppler-utils、Mac：brew install poppler",
+      "needs.poppler.why": "PDFのページとLaTeXで組んだ文書を画像にします",
+      "needs.cjk-font.hint": "CJKフォントを入れてください。Debian／Ubuntu：sudo apt install fonts-noto-cjk、Macには最初からあります",
+      "needs.cjk-font.why": "画像の中の日本語や中国語にはCJKフォントが要ります。ないと四角になります",
+      "needs.cjk-font.ask": "このマシンではフォントを調べられません（fc-listがありません）。CJKフォント（Noto Sans CJK、WenQuanYiなど）は入っていますか？",
+      "needs.venv.hint": "Pythonでvenvを作れる必要があります。Debian／Ubuntu：sudo apt install python3-venv、Macは最初からできます",
+      "needs.venv.why": "matplotlibで描くグラフのために、プラグインが自分のPython環境を作ってmatplotlibを入れます",
+      "offer.cost": "Chrome（約300MB）とCJKフォント（約90MB）、すでにあるものは入れ直しません。任意：poppler（PDF、LaTeX、約5MB）、python3-venv（matplotlibのグラフ）。グラフ用のライブラリはプラグインが自分でダウンロードします（約9MB）"
+    }
   }
 }

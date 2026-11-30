@@ -215,6 +215,22 @@ class PluginJson(unittest.TestCase):
         self.assertEqual(d["uses"]["tokens"], 2, "an install with {plugin} needs Altention 0.6.0's tokens v2")
         self.assertIn("ask", next(n for n in d["needs"] if n["name"] == "cjk-font"))
 
+    def test_words_in_english_and_japanese(self):
+        # plugin.json says it is written in zh-TW and gives en and ja for every field the engine shows people
+        # (plugin.words(): title… and needs.<name>.hint|why|ask, offer.cost); no Chinese left in the English
+        with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual(d["language"], "zh-TW")
+        fields = ["title", "description", "pitch", "keep", "lose", "offer.cost"]
+        fields += ["needs.%s.%s" % (n["name"], k) for n in d["needs"] for k in ("hint", "why", "ask") if n.get(k)]
+        self.assertEqual(sorted(d["i18n"]), ["en", "ja"])
+        for language, words in d["i18n"].items():
+            self.assertEqual(sorted(words), sorted(fields), language)
+            for field, said in words.items():
+                self.assertTrue(isinstance(said, str) and said.strip(), (language, field))
+        for field, said in d["i18n"]["en"].items():
+            self.assertNotRegex(said, "[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]", field)
+
     def test_chrome_installed_without_sudo_when_nothing_lacks(self):
         # a Chrome that has its libraries: nothing fetched, nothing asked
         from display import install

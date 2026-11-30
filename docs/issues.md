@@ -23,3 +23,8 @@
   - Fedora：
     - 上面 docker 裡 dnf 裝的 Chromium 沙箱卡住的問題還在。
     - `display --install chrome` 在 Fedora 只在 docker 驗過，還沒在實機上驗過免 sudo 的那條路。
+- 2026-12-01，做 plugin.json 的英文、日文（v0.8.0 語言切換）時（記下不修）：
+  - `bin/display` 自己印的錯誤和提示（缺工具、畫不出來、`--install chrome` 的說明等）都是寫死的中文，沒有走引擎的 `text.for_plugin`。安裝設成英文或日文時，這些還是中文。manager 定這次不做。
+  - 引擎的 `plugin.words()` 還不能翻 `needs[].size` 和 `needs[].for`，所以英文、日文的安裝計畫裡，「約 300 MB；沒有桌面的精簡系統…」和「（沒有的話：PDF 的頁面…）」這兩段仍是中文。要等引擎支援 `needs.<name>.size|for` 才能補。#release 已校好的字（引擎收了就照這版補）：
+    - en：chrome.size「about 300 MB; on a minimal system without a desktop, about 300 MB more for system libraries」；poppler.size「about 5 MB」、poppler.for ["PDF pages", "full LaTeX documents"]；cjk-font.size「about 90 MB」；venv.size「about 5 MB; matplotlib, about 180 MB more, is downloaded the first time a chart is drawn」、venv.for ["charts drawn with matplotlib"]
+    - ja：chrome.size「約300MB。デスクトップのない最小構成のシステムでは、システムライブラリにさらに約300MB」；poppler.size「約5MB」、poppler.for ["PDFのページ", "LaTeXの完全な文書"]；cjk-font.size「約90MB」；venv.size「約5MB。初めてグラフを描くときにmatplotlib（約180MB）を別にダウンロードします」、venv.for ["matplotlibで描くグラフ"]
