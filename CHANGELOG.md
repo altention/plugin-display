@@ -3,6 +3,27 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.7 — 2026-12-01
+
+The English and Japanese sizes and "without it" lists need Altention 0.8.0 or later; earlier releases still work,
+showing these two parts in Chinese.
+
+### For people
+
+- **Display's setup is now fully in English and Japanese.** The size of each tool and what is missing without an
+  optional one, the last parts of setup still in Chinese, are now in the installation's language too.
+
+### For people (zh-TW)
+
+- **顯示插件的設定說明全部有英文、日文了。** 每個工具要多大，以及選裝的工具沒裝時會少什麼，原本還是中文，現在也照安裝的語言顯示。
+
+### For agents
+
+- plugin.json: `i18n.en`/`i18n.ja` also give needs.<name>.size and needs.<name>.for (`for` a list as long as the
+  Chinese one). Read from Altention 0.8.0 on: released engines before it ignore `i18n`, but an engine run from
+  unreleased 0.8.0 development code before its plugin words took `size` and `for` refuses these two fields and
+  takes the whole plugin.json as invalid.
+
 ## v0.4.6 — 2026-12-01
 
 ### For people

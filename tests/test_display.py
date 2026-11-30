@@ -217,19 +217,27 @@ class PluginJson(unittest.TestCase):
 
     def test_words_in_english_and_japanese(self):
         # plugin.json says it is written in zh-TW and gives en and ja for every field the engine shows people
-        # (plugin.words(): title… and needs.<name>.hint|why|ask, offer.cost); no Chinese left in the English
+        # (plugin.words(): title… and needs.<name>.hint|why|ask|size|for, offer.cost; size and for need Altention 0.8.0,
+        # an older engine refuses them); "for" a list as long as the Chinese one; no Chinese left in the English
         with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
             d = json.load(f)
         self.assertEqual(d["language"], "zh-TW")
         fields = ["title", "description", "pitch", "keep", "lose", "offer.cost"]
-        fields += ["needs.%s.%s" % (n["name"], k) for n in d["needs"] for k in ("hint", "why", "ask") if n.get(k)]
+        fields += ["needs.%s.%s" % (n["name"], k) for n in d["needs"] for k in ("hint", "why", "ask", "size", "for")
+                   if n.get(k)]
         self.assertEqual(sorted(d["i18n"]), ["en", "ja"])
         for language, words in d["i18n"].items():
             self.assertEqual(sorted(words), sorted(fields), language)
             for field, said in words.items():
-                self.assertTrue(isinstance(said, str) and said.strip(), (language, field))
+                if field.endswith(".for"):
+                    own = next(n["for"] for n in d["needs"] if field == "needs.%s.for" % n["name"])
+                    self.assertEqual(len(said), len(own), (language, field))
+                    self.assertTrue(all(isinstance(x, str) and x.strip() for x in said), (language, field))
+                else:
+                    self.assertTrue(isinstance(said, str) and said.strip(), (language, field))
         for field, said in d["i18n"]["en"].items():
-            self.assertNotRegex(said, "[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]", field)
+            for one in said if isinstance(said, list) else [said]:
+                self.assertNotRegex(one, "[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]", field)
 
     def test_chrome_installed_without_sudo_when_nothing_lacks(self):
         # a Chrome that has its libraries: nothing fetched, nothing asked
