@@ -171,6 +171,25 @@ class PluginJson(unittest.TestCase):
         r = subprocess.run([sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.assertEqual(r.returncode, 0, r.stdout.decode())
 
+    def test_cost_shown_whole(self):
+        # the engine shows offer.cost made plain (catalog.plain) and cut at offers.COST_MOST (200) characters; v0.4.8's
+        # was longer in all three languages and lost its end. Kept 5 short of it, room for a small change
+        with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        costs = {"zh-TW": d["offer"]["cost"], "en": d["i18n"]["en"]["offer.cost"], "ja": d["i18n"]["ja"]["offer.cost"]}
+        engine = os.path.expanduser("~/altention/engine")
+        code = ("import json,sys; sys.path.insert(0, %r); from altention import catalog, offers; "
+                "c = json.loads(sys.stdin.read()); print(json.dumps([offers.COST_MOST, "
+                "{k: catalog.plain(v, 10 ** 6) for k, v in c.items()}]))" % engine)
+        most, plain = 200, {k: " ".join(v.split()) for k, v in costs.items()}  # no engine: its rule by hand
+        if os.path.isdir(os.path.join(engine, "altention")):
+            r = subprocess.run([sys.executable, "-c", code], input=json.dumps(costs).encode(),
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if r.returncode == 0:
+                most, plain = json.loads(r.stdout.decode())
+        for language, said in plain.items():
+            self.assertLessEqual(len(said), min(most, 200) - 5, (language, len(said), said))
+
     def test_skill(self):
         with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
             d = json.load(f)

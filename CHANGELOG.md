@@ -3,6 +3,22 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.9 — 2026-12-05
+
+### For people
+
+- **The setup question's download sizes are no longer cut off.** v0.4.8's list of what Display downloads was longer
+  than the engine shows, so its end (Tectonic's size) was cut; it is shorter now and shows whole.
+
+### For people (zh-TW)
+
+- **設定問題裡的下載大小不會再被截掉了。** v0.4.8 列的下載清單比引擎能顯示的長，結尾（Tectonic 的大小）被截掉；現在縮短了，會完整顯示。
+
+### For agents
+
+- offer.cost (zh, en, ja) within the engine's 200 characters (offers.COST_MOST, after catalog.plain), with room to
+  spare; a test keeps it so.
+
 ## v0.4.8 — 2026-12-01
 
 ### For people
