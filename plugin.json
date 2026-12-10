@@ -99,7 +99,8 @@
   ],
   "offer": {
     "cost": "Chrome（約 300 MB）和中文字型（約 90 MB），已經有的不用再裝；選用：poppler、python3-venv；JS 函式庫（約 9 MB）安裝時下載；matplotlib（約 180 MB）和 Tectonic（約 70 MB 起）第一次用到才下載",
-    "when": "install"
+    "when": "install",
+    "example": "docs/example.png"
   },
   "rewrite": {
     "command": "{python} \"{plugin}/bin/display\" - --for-bot -o \"{out}\"",

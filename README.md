@@ -216,4 +216,11 @@ also check pixels):
 cd ~/altention/plugins/display && python3 -m unittest discover -s tests
 ```
 
+The picture posted before the install question, `docs/example.png`, is drawn from `docs/example.md` (keep its
+words few and in English: one picture serves every language):
+
+```bash
+bin/display docs/example.md -o docs/example.png
+```
+
 Decisions behind the design are in [`docs/decisions.md`](docs/decisions.md).

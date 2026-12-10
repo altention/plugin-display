@@ -190,6 +190,18 @@ class PluginJson(unittest.TestCase):
         for language, said in plain.items():
             self.assertLessEqual(len(said), min(most, 200) - 5, (language, len(said), said))
 
+    def test_offer_example(self):
+        # the engine posts offer.example before the install card (C-264): a relative path to a png, jpg, jpeg, webp or
+        # gif in this repository, at most 2 MB (release.py check-plugin refuses more); remade from docs/example.md
+        with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
+            rel = json.load(f)["offer"]["example"]
+        self.assertFalse(os.path.isabs(rel) or "://" in rel or rel.startswith("~") or ".." in rel.split("/"), rel)
+        self.assertIn(rel.rsplit(".", 1)[-1].lower(), ("png", "jpg", "jpeg", "webp", "gif"))
+        path = os.path.join(HERE, rel)
+        self.assertTrue(os.path.isfile(path), rel)
+        self.assertLessEqual(os.path.getsize(path), 2 * 1024 * 1024)
+        self.assertTrue(os.path.isfile(os.path.join(HERE, "docs", "example.md")))
+
     def test_skill(self):
         with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
             d = json.load(f)

@@ -3,6 +3,23 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.10 — 2026-12-10
+
+### For people
+
+- **See what Display draws before installing it.** With engine v0.9.0 or later, #setup posts an example picture
+  before the install card: a formula, a table with Chinese and Japanese text, and a flowchart, as they look in
+  Discord.
+
+### For people (zh-TW)
+
+- **安裝前先看到 Display 畫出來的樣子。** 引擎 v0.9.0 以後，#setup 會在安裝卡前先貼一張範例圖：一段公式、一張含中日文的表格和一張流程圖，就是在 Discord 裡看到的樣子。
+
+### For agents
+
+- plugin.json offer.example is `docs/example.png`, drawn by `bin/display` from `docs/example.md`; a test checks the
+  path, the kind and the 2 MB limit, and README says how to draw it again. Engines before C-264 skip the field.
+
 ## v0.4.9 — 2026-12-05
 
 ### For people

@@ -146,4 +146,10 @@ Claude 在 Discord 給你看公式、表格、圖表、流程圖或程式差異�
 cd ~/altention/plugins/display && python3 -m unittest discover -s tests
 ```
 
+安裝問題前貼的範例圖 `docs/example.png` 是用 `docs/example.md` 畫的（圖裡的字少、用英文：三種語言共用一張）：
+
+```bash
+bin/display docs/example.md -o docs/example.png
+```
+
 設計上的決定在 [`docs/decisions.md`](docs/decisions.md)。
