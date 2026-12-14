@@ -14,9 +14,14 @@ import shutil
 import subprocess
 
 from .tools import Fail
+from .words import t
 
-WHY = ("這台沒辦法把 LaTeX 關在自己的資料夾裡（Linux 要 kernel 5.13 以上開著 Landlock，macOS 要 sandbox-exec），"
-       "所以不畫 tex：tex 讀得到這台的檔案，會被排進貼出去的圖裡")
+
+
+def why():
+    """Why tex is not drawn on this machine, in the installation's language."""
+    return t("confine.why")
+
 
 # Landlock (linux/landlock.h): the same syscall numbers on every architecture
 CREATE_RULESET, ADD_RULE, RESTRICT_SELF = 444, 445, 446
@@ -127,7 +132,7 @@ def run(cmd, rw, ro, **kw):
     program reads). Fail when this machine cannot do that: the command is never run unconfined."""
     way = how()
     if not way:
-        raise Fail(WHY)
+        raise Fail(why())
     system = SYSTEM_MAC if way == "sandbox-exec" else SYSTEM_LINUX
     # rules are on the real paths: a symlink is followed by the kernel before the rule is checked
     real = lambda paths: [os.path.realpath(os.path.expanduser(p)) for p in paths]  # noqa: E731

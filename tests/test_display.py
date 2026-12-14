@@ -22,7 +22,10 @@ try:
     from PIL import Image  # noqa: E402
 except ImportError:
     Image = None
-from display import cli, confine, kinds, render, sources, tools  # noqa: E402
+from display import cli, confine, kinds, render, sources, tools, words  # noqa: E402
+
+words.own_only()  # what these tests read is said in the plugin's own language, whatever this installation speaks
+CJK = re.compile("[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]")
 
 
 def png_size(path):
@@ -191,7 +194,7 @@ class PluginJson(unittest.TestCase):
             self.assertLessEqual(len(said), min(most, 200) - 5, (language, len(said), said))
 
     def test_offer_example(self):
-        # the engine posts offer.example before the install card (C-264): a relative path to a png, jpg, jpeg, webp or
+        # the engine posts offer.example before the install card: a relative path to a png, jpg, jpeg, webp or
         # gif in this repository, at most 2 MB (release.py check-plugin refuses more); remade from docs/example.md
         with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
             rel = json.load(f)["offer"]["example"]
@@ -201,6 +204,94 @@ class PluginJson(unittest.TestCase):
         self.assertTrue(os.path.isfile(path), rel)
         self.assertLessEqual(os.path.getsize(path), 2 * 1024 * 1024)
         self.assertTrue(os.path.isfile(os.path.join(HERE, "docs", "example.md")))
+
+    def test_locale_keys(self):
+        # what display says to people (words.t) is in locale/<language>.json: the same keys and fields in each, and
+        # every key the code asks for is there
+        tables = {}
+        for language in ("zh-TW", "en", "ja"):
+            with open(os.path.join(HERE, "locale", language + ".json"), encoding="utf-8") as f:
+                tables[language] = json.load(f)
+        self.assertEqual(set(tables["en"]), set(tables["zh-TW"]))
+        self.assertEqual(set(tables["ja"]), set(tables["zh-TW"]))
+        for key, said in tables["zh-TW"].items():
+            fields = sorted(re.findall(r"\{(\w+)\}", said))
+            for language in ("en", "ja"):
+                self.assertEqual(sorted(re.findall(r"\{(\w+)\}", tables[language][key])), fields, (language, key))
+            self.assertIsNone(CJK.search(tables["en"][key]), key)
+        code = ""
+        for name in os.listdir(os.path.join(HERE, "lib", "display")):
+            if name.endswith(".py"):
+                with open(os.path.join(HERE, "lib", "display", name), encoding="utf-8") as f:
+                    code += f.read()
+        asked = set(re.findall(r'\bt\("([a-z][\w.-]*)"', code))
+        asked |= {"system.%s.%s" % (n, part) for n in tools.SYSTEM for part in ("for", "how")}
+        self.assertEqual(asked - set(tables["zh-TW"]), set())
+        unused = {k for k in set(tables["zh-TW"]) - asked if '"%s"' % k not in code}  # (a key chosen by a condition)
+        self.assertEqual(unused, set())
+        with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        # optional: an engine before v0.8.0 has no text interface, and display still runs there in zh-TW (a uses
+        # entry written {"v", "optional"} needs plugin.format 2, from v0.6.0)
+        self.assertEqual(d["uses"].get("text"), {"v": 1, "optional": True})
+        self.assertGreaterEqual(d["uses"].get("plugin.format", 0), 2)
+
+    def test_check_in_the_installation_language(self):
+        # display --check in an en and a ja installation says nothing in Chinese; with no engine to ask, the
+        # plugin's own words (zh-TW) and nothing breaks
+        engine = words.engine_dir()
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, DISPLAY_TOOLS=os.path.join(tmp, "tools"))
+            said = {}
+            for language in ("zh-TW", "en", "ja"):
+                inst = os.path.join(tmp, language)
+                os.makedirs(inst)
+                with open(os.path.join(inst, "plugins.json"), "w") as f:
+                    json.dump({"core": {"language": language}}, f)
+                r = subprocess.run([sys.executable, BIN, "--check"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   env=dict(env, ALT_INSTANCE=inst), timeout=60)
+                self.assertEqual(r.returncode, 0, r.stdout.decode())
+                said[language] = r.stdout.decode()
+            alone = subprocess.run([sys.executable, BIN, "--check"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                   env=dict(env, PATH=os.path.dirname(sys.executable), ALT_ROOT=os.path.join(tmp, "none")),
+                                   timeout=60)
+        self.assertEqual(alone.returncode, 0, alone.stdout.decode())
+        self.assertIn("工具資料夾:", alone.stdout.decode())
+        if not os.path.isfile(os.path.join(engine, "altention", "text.py")):
+            self.skipTest("no engine here to say an installation's language")
+        with open(os.path.join(engine, "altention", "text.py"), encoding="utf-8") as f:
+            if "def for_plugin" not in f.read():
+                self.skipTest("this engine has no plugin words (before v0.8.0)")
+        self.assertIn("工具資料夾:", said["zh-TW"])
+        self.assertIsNone(CJK.search(said["en"]), said["en"])
+        self.assertIn("ツール:", said["ja"])
+        chinese = {ln for ln in said["zh-TW"].splitlines() if CJK.search(ln)}
+        self.assertEqual(chinese & set(said["ja"].splitlines()), set())
+
+    def test_pdf_not_a_pdf(self):
+        # a file pdftoppm cannot read is said as an error (exit 2), not a Python traceback
+        if not shutil.which("pdftoppm"):
+            self.skipTest("no pdftoppm here")
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = os.path.join(tmp, "a.pdf")
+            with open(bad, "w") as f:
+                f.write("not a pdf\n")
+            r = subprocess.run([sys.executable, BIN, bad, "-o", os.path.join(tmp, "a.png")], stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, timeout=60)
+        self.assertEqual(r.returncode, 2, r.stderr.decode())
+        self.assertNotIn("Traceback", r.stderr.decode())
+        self.assertIn("pdftoppm", r.stderr.decode())
+
+    def test_source_kinds_in_english(self):
+        # the 📝 source's kind is said in the installation's language: here en's words, joined as en joins them
+        en = words.Own()
+        with open(os.path.join(HERE, "locale", "en.json"), encoding="utf-8") as f:
+            en.table = json.load(f)
+        en.items = lambda things: ", ".join(things)
+        with mock.patch.object(words, "_words", [en]):
+            self.assertEqual(sources.of_input("diagram", "gantt\n  title x\n")["kind"], "Gantt chart")
+            self.assertEqual(sources.of_markdown("$$x$$\n| a |\n|---|\n| 1 |")["kind"], "formula and table")
+            self.assertEqual(sources.of_input("term", "x")["kind"], "terminal output")
 
     def test_skill(self):
         with open(os.path.join(HERE, "plugin.json"), encoding="utf-8") as f:
@@ -222,7 +313,7 @@ class PluginJson(unittest.TestCase):
             cmd = s.get("run") or s["check"]
             self.assertTrue(cmd.startswith('{python} "{plugin}/bin/display" '), cmd)  # not a bare python3
         for n in d["needs"]:
-            self.assertIn(tools.SYSTEM[n["name"]][1], n["hint"])
+            self.assertIn(tools.system(n["name"])[1], n["hint"])
             cmd = n["check"].replace("{python}", sys.executable).replace("{plugin}", HERE)
             r = subprocess.run(["bash", "-c", cmd], cwd=HERE, stdout=subprocess.PIPE, timeout=30)
             ok = tools.have(n["name"])
@@ -257,9 +348,9 @@ class PluginJson(unittest.TestCase):
         fields += ["needs.%s.%s" % (n["name"], k) for n in d["needs"] for k in ("hint", "why", "ask", "size", "for")
                    if n.get(k)]
         self.assertEqual(sorted(d["i18n"]), ["en", "ja"])
-        for language, words in d["i18n"].items():
-            self.assertEqual(sorted(words), sorted(fields), language)
-            for field, said in words.items():
+        for language, said_in in d["i18n"].items():
+            self.assertEqual(sorted(said_in), sorted(fields), language)
+            for field, said in said_in.items():
                 if field.endswith(".for"):
                     own = next(n["for"] for n in d["needs"] if field == "needs.%s.for" % n["name"])
                     self.assertEqual(len(said), len(own), (language, field))

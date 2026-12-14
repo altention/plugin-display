@@ -24,4 +24,4 @@
     - 上面 docker 裡 dnf 裝的 Chromium 沙箱卡住的問題還在。
     - `display --install chrome` 在 Fedora 只在 docker 驗過，還沒在實機上驗過免 sudo 的那條路。
 - 2026-12-01，做 plugin.json 的英文、日文（v0.8.0 語言切換）時（記下不修）：
-  - `bin/display` 自己印的錯誤和提示（缺工具、畫不出來、`--install chrome` 的說明等）都是寫死的中文，沒有走引擎的 `text.for_plugin`。安裝設成英文或日文時，這些還是中文。manager 定這次不做。
+  - `bin/display` 只給 Claude 看的訊息（輸入寫錯的提示、`--for-bot`、公式太寬的提醒）還是中文（manager 定不改）；給人看的訊息和 📝 原文標題已經跟著安裝的語言走。

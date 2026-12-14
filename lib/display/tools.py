@@ -57,20 +57,16 @@ NEEDS = {"doc": ["chrome", "katex", "markdown-it", "mermaid"], "chart": ["chrome
 SETUP_GROUPS = {"browser": sorted(NPM), "tectonic": ["tectonic"], "plot": ["matplotlib"]}
 # what this machine has to have, not fetched here (plugin.json's needs[], each checked by display --check <name>):
 # (what it is for, how to get it)
-SYSTEM = {
-    "chrome": ("公式、表格、圖表、流程圖、差異、終端機、SVG／HTML 這幾種",
-               "裝 Chrome 或 Chromium 放在 PATH 上，或把 DISPLAY_CHROME 設成它的路徑（寫在 ~/.zshenv 這種非互動 shell "
-               "也讀得到的地方）；各系統的裝法見 README 的「需求」。Ubuntu 用 apt 裝的 chromium 是 snap，不能用"),
-    "poppler": ("pdf、tex 兩種",
-                "裝 poppler（有 pdftoppm、pdfinfo 這兩個指令）。Debian／Ubuntu：sudo apt install poppler-utils；"
-                "Mac：brew install poppler"),
-    "cjk-font": ("圖裡的中文",
-                 "裝一套中文字型。Debian／Ubuntu：sudo apt install fonts-noto-cjk；"
-                 "Mac 本來就有"),
-    "venv": ("plot 這種（matplotlib 裝在自己的 venv）",
-             "Python 要能建 venv。Debian／Ubuntu：sudo apt install python3-venv；"
-             "Mac 本來就有"),
-}
+# the words are in locale/<language>.json: system.<name>.for, system.<name>.how
+SYSTEM = ("chrome", "poppler", "cjk-font", "venv")
+
+
+def system(name):
+    """(what `name` is for, how to get it) in the installation's language."""
+    return t("system.%s.for" % name), t("system.%s.how" % name)
+
+
+from .words import items, pad, t  # noqa: E402
 
 
 class Fail(Exception):
@@ -91,7 +87,7 @@ def asset(name, path):
     """file:// URL of one of a package's files (a path under package/)."""
     d = npm_dir(name)
     if not d:
-        raise Fail("%s 沒有裝：先跑 display --setup" % name)
+        raise Fail(t("missing.npm", name=name))
     return "file://" + os.path.join(d, path)
 
 
@@ -104,8 +100,8 @@ def tectonic_target():
 def tectonic_bin():
     if shutil.which("tectonic"):
         return shutil.which("tectonic")
-    t = tectonic_target()
-    path = os.path.join(TOOLS, "tectonic-%s-%s" % (TECTONIC["version"], t), "tectonic") if t else None
+    target = tectonic_target()
+    path = os.path.join(TOOLS, "tectonic-%s-%s" % (TECTONIC["version"], target), "tectonic") if target else None
     return path if path and os.access(path, os.X_OK) else None
 
 
@@ -203,10 +199,9 @@ def how_to_get(need):
     """What to do for a missing need, said so a Claude can do it: the setup item to run, or the system's hint."""
     need = {"pdftoppm": "poppler"}.get(need, need)
     if need in SYSTEM:
-        return SYSTEM[need][1]
+        return system(need)[1]
     group = next(g for g, names in SETUP_GROUPS.items() if need in names)
-    return "跑 %s --setup %s（plugin.json 的 setup「%s」%s）" % (
-        BIN, group, group, "；安裝時不裝，第一次用到才裝" if group in LAZY else "")
+    return t("setup.run_lazy" if group in LAZY else "setup.run", bin=BIN, group=group)
 
 
 def missing_said(kind, need):
@@ -214,8 +209,8 @@ def missing_said(kind, need):
     by = {}
     for n in need:
         by.setdefault(how_to_get(n), []).append(n)
-    return "這台畫 %s 還缺（display --check 看全部）：\n%s" % (
-        kind, "\n".join("- %s：%s" % ("、".join(ns), how) for how, ns in by.items()))
+    return t("missing.head", kind=kind) + "\n" + "\n".join(
+        t("missing.item", names=items(ns), how=how) for how, ns in by.items())
 
 
 # ---------- getting them ----------
@@ -262,31 +257,31 @@ def setup_npm(name):
     version, sha512, keep = NPM[name]
     if npm_dir(name):
         return
-    say("下載 %s %s…" % (name, version))
+    say(t("setup.downloading", name=name, version=version))
     base = name.split("/")[-1]
     blob = download("https://registry.npmjs.org/%s/-/%s-%s.tgz" % (name, base, version))
     if base64.b64encode(hashlib.sha512(blob).digest()).decode() != sha512:
-        raise Fail("%s 的檔案校驗不符，沒有裝" % name)
+        raise Fail(t("setup.bad_sum", name=name))
     unpack(blob, os.path.join(TOOLS, "npm", "%s-%s" % (name.replace("/", "+"), version)), keep)
 
 
 def setup_tectonic():
     if tectonic_bin():
         return
-    t = tectonic_target()
-    if t not in TECTONIC["sha256"]:
-        raise Fail("Tectonic 沒有這台（%s %s）能用的版本" % (platform.system(), platform.machine()))
-    say("下載 Tectonic %s（%s）…" % (TECTONIC["version"], t))
-    blob = download(TECTONIC["url"].format(target=t))
-    if hashlib.sha256(blob).hexdigest() != TECTONIC["sha256"][t]:
-        raise Fail("Tectonic 的檔案校驗不符，沒有裝")
-    unpack(blob, os.path.join(TOOLS, "tectonic-%s-%s" % (TECTONIC["version"], t)))
+    target = tectonic_target()
+    if target not in TECTONIC["sha256"]:
+        raise Fail(t("setup.tectonic_none", system=platform.system(), machine=platform.machine()))
+    say(t("setup.tectonic_downloading", version=TECTONIC["version"], target=target))
+    blob = download(TECTONIC["url"].format(target=target))
+    if hashlib.sha256(blob).hexdigest() != TECTONIC["sha256"][target]:
+        raise Fail(t("setup.bad_sum", name="Tectonic"))
+    unpack(blob, os.path.join(TOOLS, "tectonic-%s-%s" % (TECTONIC["version"], target)))
 
 
 def setup_matplotlib():
     if venv_python():
         return
-    say("建 matplotlib 的 venv…")
+    say(t("setup.venv"))
     venv = os.path.join(TOOLS, "venv")
     shutil.rmtree(venv, ignore_errors=True)
     for cmd in ([sys.executable, "-m", "venv", venv],
@@ -294,7 +289,7 @@ def setup_matplotlib():
                  "matplotlib>=3.7,<4", "numpy"]):
         r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
         if r.returncode != 0:
-            raise Fail("matplotlib 裝不起來：%s" % r.stdout.decode("utf-8", "replace").strip()[-400:])
+            raise Fail(t("setup.matplotlib_failed", out=r.stdout.decode("utf-8", "replace").strip()[-400:]))
     open(os.path.join(venv, ".complete"), "w").close()
 
 
@@ -321,27 +316,30 @@ def check_one(name):
         from .install import missing_libs, named
         lacking = missing_libs(chrome_bin())
         if lacking:
-            print("chrome: 有 %s，但缺 %d 個系統函式庫（%s）：%s --install chrome 會說怎麼裝" % (
-                chrome_bin(), len(lacking), named(lacking), BIN))
+            print(t("check.chrome_lacking", path=chrome_bin(), n=len(lacking), libs=named(lacking), bin=BIN))
             return 1
     if ok is None:
-        print("%s: 查不了（這台沒有 fc-list，字型檔的名字也看不出來；%s要用；%s）" % ((name,) + SYSTEM[name]))
+        what, how = system(name)
+        print(t("check.one_unknown", name=name, what=what, how=how))
         return CANNOT
-    print("%s: %s" % (name, "有" if ok else "沒有（%s要用；%s）" % SYSTEM[name]))
+    what, how = system(name)
+    print(t("check.one_yes", name=name) if ok else t("check.one_no", name=name, what=what, how=how))
     return 0 if ok else 1
 
 
 def check():
-    print("工具資料夾: %s" % TOOLS)
-    print("chrome:     %s" % (chrome_bin() or "沒有（裝 Chrome／Chromium，或設 DISPLAY_CHROME）"))
-    for name in sorted(NPM):
-        print("%-11s %s" % (name + ":", npm_dir(name) or "沒有（display --setup）"))
-    print("tectonic:   %s" % (tectonic_bin() or "沒有（display --setup tectonic）"))
-    print("matplotlib: %s" % (venv_python() or "沒有（display --setup plot）"))
     from . import confine
-    print("sandbox:    %s" % (confine.how() or "沒有（Linux 要 Landlock、macOS 要 sandbox-exec；沒有就不畫 tex）"))
-    print("pdftoppm:   %s" % (shutil.which("pdftoppm") or "沒有（poppler-utils／brew install poppler；pdf、tex 要）"))
     cjk = cjk_font()
-    print("中文字型:   %s" % ("有" if cjk else "查不了（沒有 fc-list，字型檔的名字看不出來）" if cjk is None else "沒有（%s）" % SYSTEM["cjk-font"][1]))
-    print("venv:       %s" % ("有" if venv_ok() else "沒有（%s）" % SYSTEM["venv"][1]))
-    print("可用的種類: %s" % ("、".join(k for k in NEEDS if not missing(k)) or "沒有"))
+    lines = [(t("check.folder"), TOOLS),
+             ("chrome", chrome_bin() or t("check.no_chrome"))]
+    lines += [(name, npm_dir(name) or t("check.no_setup", cmd="display --setup")) for name in sorted(NPM)]
+    lines += [("tectonic", tectonic_bin() or t("check.no_setup", cmd="display --setup tectonic")),
+              ("matplotlib", venv_python() or t("check.no_setup", cmd="display --setup plot")),
+              ("sandbox", confine.how() or t("check.no_sandbox")),
+              ("pdftoppm", shutil.which("pdftoppm") or t("check.no_pdftoppm")),
+              (t("check.cjk_font"), t("check.yes") if cjk else t("check.cjk_unknown") if cjk is None
+               else t("check.no_with", how=system("cjk-font")[1])),
+              ("venv", t("check.yes") if venv_ok() else t("check.no_with", how=system("venv")[1])),
+              (t("check.kinds"), items(k for k in NEEDS if not missing(k)) or t("check.none"))]
+    for label, said in lines:
+        print("%s %s" % (pad(label + ":", 11), said))

@@ -24,7 +24,7 @@ import subprocess
 import tempfile
 import time
 
-from . import confine
+from . import confine, words
 from .render import MONO, SANS, SERIF, THEMES, font_stack, page
 from .tools import TOOLS, Fail, asset, say, tectonic_bin, tectonic_cache, venv_python
 
@@ -767,7 +767,7 @@ addEventListener("message", function (e) {
 
 def pdf_pages(path, out, scale, pages=None):
     if not shutil.which("pdftoppm"):
-        raise Fail("要 pdftoppm（poppler）才能轉 PDF")
+        raise Fail(words.t("kinds.no_pdftoppm"))
     first, last = 1, 3
     if pages:
         m = re.match(r"^(\d+)(?:-(\d+))?$", pages)
@@ -778,8 +778,10 @@ def pdf_pages(path, out, scale, pages=None):
         raise Fail("一次最多 20 頁")
     base = out[:-4]
     with tempfile.TemporaryDirectory(prefix="display-pdf-") as tmp:  # only this run's pages, nothing else there
-        subprocess.run(["pdftoppm", "-png", "-r", str(int(75 * scale)), "-f", str(first), "-l", str(last), path,
-                        os.path.join(tmp, "p")], check=True, timeout=120, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        r = subprocess.run(["pdftoppm", "-png", "-r", str(int(75 * scale)), "-f", str(first), "-l", str(last), path,
+                            os.path.join(tmp, "p")], timeout=120, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if r.returncode != 0:  # not a PDF, or a broken one: said, not a traceback
+            raise Fail(words.t("kinds.pdf_failed", out=r.stderr.decode("utf-8", "replace").strip()[-400:]))
         outs = []
         for f in sorted(os.listdir(tmp)):
             m = re.match(r"^p-(\d+)\.png$", f)
@@ -887,14 +889,14 @@ def tex_warm():
     every picture uses."""
     if glob.glob(os.path.join(tectonic_cache(), "formats", "*-latex-*.fmt")):
         return
-    say("第一次在這台編 LaTeX：下載 TeX 套件（約 40MB，幾分鐘）…")
+    say(words.t("kinds.tex_first"))
     with tempfile.TemporaryDirectory(prefix="display-") as tmp:
         path = os.path.join(tmp, "warm.tex")
         with open(path, "w", encoding="utf-8") as f:
             f.write(tex_doc("$x$ 中文", "dark", 720))
         r = tectonic(["--untrusted", "--outdir", tmp, path], tmp, cache=True)
     if r.returncode != 0:
-        raise Fail("Tectonic 準備不起來：\n  " + "\n  ".join(r.stdout.decode("utf-8", "replace").strip().splitlines()[-6:]))
+        raise Fail(words.t("kinds.tectonic_failed") + "\n  " + "\n  ".join(r.stdout.decode("utf-8", "replace").strip().splitlines()[-6:]))
 
 
 def tex(text, out, theme, width, scale, preamble=""):
@@ -915,7 +917,7 @@ def tex(text, out, theme, width, scale, preamble=""):
         for i, name in enumerate(new):
             left = TEX_FETCH_SECONDS - (time.time() - start)
             if i >= TEX_FETCH_FILES or left <= 0:
-                say("TeX 套件只存了 %d 個（共 %d 個），其他的下次用到時再抓" % (i, len(new)))
+                say(words.t("kinds.tex_partial", kept=i, all=len(new)))
                 break
             # in an empty folder of its own: the document could have left a Tectonic.toml (other bundle) in tmp
             with tempfile.TemporaryDirectory(prefix="display-fetch-") as clean:
@@ -931,7 +933,7 @@ def tex(text, out, theme, width, scale, preamble=""):
             except OSError:
                 pass
             bad = [ln for ln in log.splitlines() if ln.startswith("!") or "error:" in ln]
-            raise Fail("LaTeX 編譯失敗：\n  " + "\n  ".join((bad or log.strip().splitlines())[-8:]))
+            raise Fail(words.t("kinds.tex_failed") + "\n  " + "\n  ".join((bad or log.strip().splitlines())[-8:]))
         # the page is not a whole number of pixels: pdftoppm rounds up and leaves a white edge, so cut to the floor
         info = subprocess.run(["pdfinfo", pdf], stdout=subprocess.PIPE, timeout=30).stdout.decode()
         m = re.search(r"Page size:\s*([\d.]+) x ([\d.]+)", info)
@@ -985,5 +987,5 @@ def plot(path, out, theme, scale):
                             str(100 * scale), os.path.abspath(path)], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            timeout=300, env=env)
     if r.returncode != 0:
-        raise Fail("matplotlib 腳本失敗：\n" + r.stderr.decode("utf-8", "replace").strip()[-1200:])
+        raise Fail(words.t("kinds.plot_failed") + "\n" + r.stderr.decode("utf-8", "replace").strip()[-1200:])
     return [p for p in r.stdout.decode().splitlines() if p.endswith(".png") and os.path.isfile(p)]

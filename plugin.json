@@ -10,10 +10,15 @@
   "order": 60,
   "machines": "all",
   "uses": {
+    "plugin.format": 2,
     "dc.post": 1,
     "dc.read": 1,
     "rewrite": 1,
-    "tokens": 2
+    "tokens": 2,
+    "text": {
+      "v": 1,
+      "optional": true
+    }
   },
   "skills": [
     {

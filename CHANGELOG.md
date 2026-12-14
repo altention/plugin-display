@@ -3,6 +3,32 @@
 Every release has a `## vX.Y.Z — date` heading, newest first, and an annotated git tag `vX.Y.Z` on the commit it
 describes. The format follows the engine's CHANGELOG: **For people**, **For people (zh-TW)**, **For agents**.
 
+## v0.4.11 — 2026-12-14
+
+### For people
+
+- **Display speaks your installation's language.** On English and Japanese installations, what `display --check`,
+  `--install chrome` and `--setup` print, and the messages when a tool is missing or a picture cannot be drawn, are
+  now in that language (engine v0.8.0 or later); before, they were always in Chinese. So is the title of a
+  picture's source shown with 📝 (such as "flowchart, made with Mermaid").
+- **A file that is not a PDF gets a clear message.** `display --kind pdf` on a file that is not a PDF, or a broken
+  one, now says pdftoppm cannot read it, instead of a Python error.
+
+### For people (zh-TW)
+
+- **Display 的訊息跟著安裝的語言走。** 安裝設成英文或日文時，`display --check`、`--install chrome`、`--setup` 印出的內容，以及缺工具、畫不出來時的訊息，現在會用那個語言（要引擎 v0.8.0 以後）；以前一律是中文。按 📝 看到的原文標題（例如「流程圖，Mermaid 做的」）也一樣。
+- **不是 PDF 的檔案會有清楚的訊息。** `display --kind pdf` 遇到不是 PDF 或壞掉的檔案，現在會說 pdftoppm 讀不了，不再丟出 Python 錯誤。
+
+### For agents
+
+- The words people see are in `locale/<language>.json` (zh-TW, en, ja), said through the engine's
+  `text.for_plugin`; plugin.json `uses` adds `"text": {"v": 1, "optional": true}` (and `"plugin.format": 2`), so an
+  engine before v0.8.0 still runs display. With no engine that has it (older, or `bin/display` run
+  alone) they are the zh-TW table's. The source sidecar's `kind` (📝) is in the installation's language too
+  (`source.*`). What only Claude reads (`--for-bot`, notes on the input) is unchanged. pdftoppm failing is a `Fail`
+  (exit 2). Tests: the same keys and fields in all three, every key the code asks for is there, `--check` in an en
+  installation prints no Chinese and in ja none of the zh-TW lines, an en source kind, and a file that is not a PDF.
+
 ## v0.4.10 — 2026-12-10
 
 ### For people

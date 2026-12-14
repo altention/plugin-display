@@ -254,7 +254,7 @@ def main(argv=None):
             raise Fail("--segments 只用在 Markdown 的回答（doc），這是 %s" % kind)
         need = tools.missing(kind)
         if "sandbox" in need:
-            raise Fail(confine.WHY)
+            raise Fail(confine.why())
         if need:
             raise Fail(tools.missing_said(kind, need))
         if a.out:

@@ -20,6 +20,7 @@ import tempfile
 import time
 
 from .tools import Fail, chrome_bin, say
+from .words import t
 
 THEMES = {"dark": {"bg": "#2b2d31", "fg": "#dbdee1", "muted": "#949ba4", "line": "#4e5058", "code": "#1e1f22",
                    "accent": "#00a8fc"},
@@ -120,7 +121,7 @@ def run_chrome(args, timeout=60):
     _old_temps()
     chrome = chrome_bin()
     if not chrome:
-        raise Fail("這台找不到 Chrome／Chromium（display --check）")
+        raise Fail(t("render.no_chrome"))
     base = [chrome, "--headless", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--mute-audio",
             "--host-resolver-rules=MAP * ~NOTFOUND", "--virtual-time-budget=8000"]
     with tempfile.TemporaryDirectory(prefix="display-chrome-") as profile:
@@ -166,18 +167,18 @@ def shoot(html_text, out, scale=2.0, max_height=None, timeout=60, files=None, fi
         r = run_chrome(["--window-size=%d,3000" % first_width, "--dump-dom", "file://" + path], timeout)
         dom = r.stdout.decode("utf-8", "replace")
         if mark and 'data-mark="%s"' % mark not in dom:
-            raise Fail("畫面不是要畫的那一頁（頁面自己跳走了），沒有輸出")
+            raise Fail(t("render.navigated"))
         errors = re.search(r'<body[^>]*data-errors="([^"]*)"', dom)
         errors = json.loads(html.unescape(errors.group(1))) if errors else []
         if errors:
-            raise Fail("畫不出來：\n  " + "\n  ".join(str(e) for e in errors[:8]))
+            raise Fail(t("render.failed") + "\n  " + "\n  ".join(str(e) for e in errors[:8]))
         wide_math(dom)
         note = re.search(r'<body[^>]*data-note="([^"]*)"', dom)
         if note:
             say(html.unescape(note.group(1)))
         size = re.search(r'<body[^>]*data-size="(\d+)x(\d+)"', dom)
         if not size:
-            raise Fail("Chrome 沒有在時間內畫完：%s" % r.stderr.decode("utf-8", "replace").strip()[-400:])
+            raise Fail(t("render.timeout", out=r.stderr.decode("utf-8", "replace").strip()[-400:]))
         blocks = re.search(r'<body[^>]*data-blocks="([^"]*)"', dom)
         blocks = json.loads(html.unescape(blocks.group(1))) if blocks else []
         # a little room: at another scale the text can come out a fraction of a pixel wider and wrap
@@ -192,10 +193,10 @@ def shoot(html_text, out, scale=2.0, max_height=None, timeout=60, files=None, fi
                            + (["--dump-dom"] if mark else []) +
                            ["--screenshot=" + target, "file://%s#w=%d&from=%d" % (path, w, a)], timeout)
             if not os.path.isfile(target):
-                raise Fail("Chrome 沒有輸出圖片：%s" % r.stderr.decode("utf-8", "replace").strip()[-400:])
+                raise Fail(t("render.no_image", out=r.stderr.decode("utf-8", "replace").strip()[-400:]))
             if mark and 'data-mark="%s"' % mark not in r.stdout.decode("utf-8", "replace"):
                 os.remove(target)
-                raise Fail("畫面不是要畫的那一頁（頁面自己跳走了），沒有輸出")
+                raise Fail(t("render.navigated"))
             outs.append(target)
         return outs
 
@@ -225,11 +226,11 @@ def shoot_segments(html_text, out, scale=2.0, timeout=60, strict=False):
         errors = re.search(r'<body[^>]*data-errors="([^"]*)"', dom)
         errors = json.loads(html.unescape(errors.group(1))) if errors else []
         if errors:
-            raise Fail("畫不出來：\n  " + "\n  ".join(str(e) for e in errors[:8]))
+            raise Fail(t("render.failed") + "\n  " + "\n  ".join(str(e) for e in errors[:8]))
         wide_math(dom, strict)
         found = re.search(r'<body[^>]*data-segments="([^"]*)"', dom)
         if not found:
-            raise Fail("Chrome 沒有在時間內畫完：%s" % r.stderr.decode("utf-8", "replace").strip()[-400:])
+            raise Fail(t("render.timeout", out=r.stderr.decode("utf-8", "replace").strip()[-400:]))
         outs = []
         for i, (_, w, h) in enumerate(json.loads(html.unescape(found.group(1)))):
             target = "%s-%d.png" % (out[:-4], i + 1)
@@ -239,6 +240,6 @@ def shoot_segments(html_text, out, scale=2.0, timeout=60, strict=False):
             r = run_chrome(["--window-size=%d,%d" % (w + 4, h + 2), "--force-device-scale-factor=%s" % scale,
                             "--screenshot=" + target, "file://%s#w=%d&only=%d" % (path, w + 4, i + 1)], timeout)
             if not os.path.isfile(target):
-                raise Fail("Chrome 沒有輸出圖片：%s" % r.stderr.decode("utf-8", "replace").strip()[-400:])
+                raise Fail(t("render.no_image", out=r.stderr.decode("utf-8", "replace").strip()[-400:]))
             outs.append(target)
         return outs
